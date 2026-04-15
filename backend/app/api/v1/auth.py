@@ -16,6 +16,8 @@ from app.schemas.auth import (
 from app.services.recaptcha_service import verify_recaptcha
 from app.services.email_service import send_email_verification
 from app.services.sms_service import send_sms_verification, check_sms_verification
+from app.core.config import settings
+from app.core.url import build_url
 from app.core.security import (
     hash_password,
     verify_password,
@@ -54,7 +56,11 @@ async def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     db.add(verification)
     db.commit()
 
-    verify_url = f"http://localhost:5173/verify-email?token={token}"
+    verify_url = build_url(
+        settings.FRONTEND_URL,
+        "/verify-email",
+        {"token": token},
+    )
     send_email_verification(user.email, verify_url)
 
     if user.phone:
