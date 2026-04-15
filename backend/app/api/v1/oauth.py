@@ -13,6 +13,7 @@ from app.services.oauth_service import (
 )
 from app.core.security import create_access_token, create_refresh_token
 from app.core.config import settings
+from app.core.url import build_url
 
 router = APIRouter(prefix="/oauth", tags=["oauth"])
 
@@ -20,9 +21,14 @@ router = APIRouter(prefix="/oauth", tags=["oauth"])
 def issue_frontend_redirect(user_id: str, role: str) -> RedirectResponse:
     access_token = create_access_token(user_id, role)
     refresh_token = create_refresh_token(user_id)
-    url = (
-        f"{settings.FRONTEND_URL}/oauth-success"
-        f"?access_token={access_token}&refresh_token={refresh_token}&role={role}"
+    url = build_url(
+        settings.FRONTEND_URL,
+        "/oauth-success",
+        {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "role": role,
+        },
     )
     return RedirectResponse(url=url)
 
